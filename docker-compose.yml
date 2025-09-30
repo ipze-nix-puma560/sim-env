@@ -1,0 +1,51 @@
+services:
+  ros2:
+    build:
+      context: ./docker/ros2
+      dockerfile: Dockerfile
+    container_name: ros2-humble
+    hostname: ros2
+    environment:
+      - DISPLAY=${DISPLAY}
+      - ROS_DOMAIN_ID=1
+      - ROS_LOCALHOST_ONLY=0
+      - GAZEBO_MASTER_URI=http://gazebo:11345
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ~/.Xauthority:/root/.Xauthority:rw
+      - ./workspace:/ros2_ws
+      - /dev/shm:/dev/shm
+    networks:
+      - ros-network
+    stdin_open: true
+    tty: true
+    privileged: true
+
+  gazebo:
+    build:
+      context: ./docker/gazebo
+      dockerfile: Dockerfile
+    container_name: gazebo
+    hostname: gazebo
+    environment:
+      - DISPLAY=${DISPLAY}
+      - GAZEBO_MASTER_URI=http://localhost:11345
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ~/.Xauthority:/root/.Xauthority:rw
+      - /dev/shm:/dev/shm
+      - ./worlds:/workspace/worlds
+      - ./models:/root/.gazebo/models
+    ports:
+      - "11345:11345"
+    networks:
+      - ros-network
+    stdin_open: true
+    tty: true
+    privileged: true
+
+networks:
+  ros-network:
+    driver: bridge
