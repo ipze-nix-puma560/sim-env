@@ -3,7 +3,7 @@ services:
     build:
       context: ./docker/ros2
       dockerfile: Dockerfile
-    container_name: ros2-humble
+    container_name: ros2
     hostname: ros2
     environment:
       - DISPLAY=${DISPLAY}
